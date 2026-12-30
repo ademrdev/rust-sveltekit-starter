@@ -1,0 +1,36 @@
+# cargo-generate configuration.
+#
+# Generation prompts only for the values below (project name is built in).
+# Everything else — databases, binaries, the notes example — ships as-is and
+# is removed by hand using the checklists in README.md. There is deliberately
+# no deletion wizard.
+[template]
+# Generated projects default to proprietary (no licence). The template's own
+# MIT LICENSE must not silently become the generated project's licence, so it
+# is not copied. See "Licence" in README.md for adding MIT/Apache-2.0.
+# (Projects created with GitHub's template button do receive LICENSE; the
+# README checklist covers deleting it.)
+ignore = [
+    "LICENSE",
+    # Build artefacts, present only when generating from a working tree.
+    "target",
+    "web/node_modules",
+    "web/build",
+    "web/.svelte-kit",
+    "web/test-results",
+    "web/playwright-report",
+    "data",
+]
+# Workflow files contain GitHub Actions expressions that must not be treated
+# as template placeholders; copy them verbatim.
+exclude = [".github/workflows/*.yml"]
+
+[placeholders.description]
+type = "string"
+prompt = "Project description"
+default = "A Rust + SvelteKit application"
+
+[placeholders.author]
+type = "string"
+prompt = "Author"
+default = "Ade M Ramdani <ademr.dev@gmail.com>"

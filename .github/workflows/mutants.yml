@@ -1,0 +1,31 @@
+name: Mutation testing
+
+# Weekly, deliberately not a per-pull-request gate: mutation testing is slow
+# and its value is in the trend, not in blocking merges. Scoped to the
+# domain and application crates, where the behaviour worth mutating lives.
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    name: cargo mutants (domain + application)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.101.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-mutants
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants
+      - name: Run mutation tests
+        run: cargo mutants -p domain -p application
