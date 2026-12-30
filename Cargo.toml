@@ -1,0 +1,80 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/domain",
+    "crates/application",
+    "crates/config",
+    "crates/infrastructure/incoming/http-axum",
+    "crates/infrastructure/incoming/cli-clap",
+    "crates/infrastructure/outgoing/sqlite-relora",
+    "crates/infrastructure/outgoing/postgres-relora",
+    "bins/website",
+    "bins/cli",
+]
+
+# Every dependency version is defined exactly once, here. Member
+# crates inherit with `workspace = true` and may only add features.
+[workspace.dependencies]
+# Internal crates.
+domain = { path = "crates/domain" }
+application = { path = "crates/application" }
+config = { path = "crates/config" }
+incoming-http-axum = { path = "crates/infrastructure/incoming/http-axum" }
+incoming-cli-clap = { path = "crates/infrastructure/incoming/cli-clap" }
+outgoing-sqlite-relora = { path = "crates/infrastructure/outgoing/sqlite-relora" }
+outgoing-postgres-relora = { path = "crates/infrastructure/outgoing/postgres-relora" }
+
+# External crates.
+anyhow = "1.0"
+async-trait = "0.1.95"
+axum = "0.8.9"
+clap = { version = "4.6", features = ["derive"] }
+dotenvy = "0.15"
+jiff = "1.1"
+mime_guess = "2.0"
+# Relora: no backend by default at workspace level. Each outgoing
+# adapter enables exactly its own backend feature (`sqlite` or
+# `postgres`, the latter being Relora's default feature upstream).
+# Cargo feature unification means a binary using both adapters
+# compiles both backends into one `relora`; building a single
+# adapter alone compiles only its backend. Removing an adapter
+# therefore removes its backend from the build.
+relora = { version = "0.1.1", default-features = false }
+rust-embed = "8.14"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.55", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["compression-br", "compression-gzip"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "json"] }
+ts-rs = "12.0"
+uuid = { version = "1.30", features = ["v4"] }
+
+[workspace.package]
+edition = "2024"
+# Template crates are never published to crates.io.
+publish = false
+rust-version = "1.100"
+authors = ["{{author}}"]
+
+# Code-quality rules 7 and 8 (see AGENTS.md): production code never
+# panics, and Clippy `all` + `pedantic` plus selected restriction
+# lints are warnings here and errors in CI (`-D warnings`).
+# Exceptions belong at the smallest possible scope with a written
+# reason, never as a blanket disable. Tests opt out of the panic
+# lints per crate via `#![cfg_attr(test, allow(...))]`.
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+indexing_slicing = "warn"

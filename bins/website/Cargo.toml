@@ -1,0 +1,29 @@
+[package]
+name = "website"
+version = "0.1.0"
+publish.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Website binary: composition root wiring config, adapters and the HTTP server."
+
+[lints]
+workspace = true
+
+[features]
+# Embeds the SvelteKit static build into the binary (deployment).
+# Without it the binary serves the API only (local development,
+# where Vite serves the frontend and proxies /api).
+embed-web = ["incoming-http-axum/embed-web"]
+
+[dependencies]
+anyhow.workspace = true
+application.workspace = true
+axum.workspace = true
+config.workspace = true
+incoming-http-axum.workspace = true
+outgoing-postgres-relora.workspace = true
+outgoing-sqlite-relora.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
