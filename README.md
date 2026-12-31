@@ -30,7 +30,7 @@ it; see [Licence](#licence)).
 
 Prerequisites: Rust 1.101 (pinned by `rust-toolchain.toml` — rustup
 installs it automatically on first `cargo` command inside the project),
-Node 24, pnpm 12.31.0 (pinned via `packageManager`; `corepack enable`
+Node 26, pnpm 12.31.0 (pinned via `packageManager`; `corepack enable`
 picks it up), [`just`](https://github.com/casey/just) 1.51, and
 cargo-nextest for the test runner. Install the Rust tools **with the
 pinned toolchain**, not whatever your default toolchain happens to be —
