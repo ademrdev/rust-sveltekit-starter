@@ -4,7 +4,7 @@
 # when a platform wants a distinct job image with no HTTP surface.
 #
 # Build context is the repository root (Cargo workspace):
-#   docker build -f docker/cli/Dockerfile -t rust-sveltekit-starter-cli .
+#   docker build -f docker/cli/Dockerfile -t {{project-name}}-cli .
 # Shared stages are duplicated from docker/web/Dockerfile on purpose: each
 # Dockerfile stays readable alone (see docs/decisions/0013).
 

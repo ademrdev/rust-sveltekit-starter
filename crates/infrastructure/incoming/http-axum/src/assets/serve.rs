@@ -41,12 +41,11 @@ pub fn serve(
     }
 
     // Rule 3: SPA shell for HTML-accepting, extensionless paths.
+    // The root path is the application entry point, so it always
+    // falls back to the shell (adapter-static emits `200.html`,
+    // not `index.html`, in SPA mode).
     let last_segment = path.rsplit('/').next().unwrap_or("");
-    let accepts_html = headers
-        .get(header::ACCEPT)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|accept| accept.contains("text/html"));
-    if accepts_html && !last_segment.contains('.') {
+    if path.is_empty() || (accepts_html(headers) && !last_segment.contains('.')) {
         candidates.push("200.html".to_owned());
     }
 
@@ -147,6 +146,29 @@ fn negotiate_encoding(
         }
     }
     (asset, None)
+}
+
+/// Whether an `Accept` header accepts HTML: an explicit
+/// `text/html`, `text/*` or `*/*` media range with a q-value
+/// above zero. An absent header does not count — deep links
+/// without one are API-shaped requests and stay 404.
+fn accepts_html(headers: &HeaderMap) -> bool {
+    let Some(accept) = headers.get(header::ACCEPT).and_then(|v| v.to_str().ok()) else {
+        return false;
+    };
+    accept.split(',').any(|entry| {
+        let mut parts = entry.split(';');
+        let media_range = parts.next().unwrap_or("").trim().to_ascii_lowercase();
+        if !matches!(media_range.as_str(), "text/html" | "text/*" | "*/*") {
+            return false;
+        }
+        parts.all(|parameter| {
+            parameter
+                .trim()
+                .strip_prefix("q=")
+                .is_none_or(|value| value.trim().parse::<f32>().is_ok_and(|q| q > 0.0))
+        })
+    })
 }
 
 /// The q-value for one encoding in an `Accept-Encoding` header,

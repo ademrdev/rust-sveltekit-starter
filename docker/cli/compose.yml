@@ -15,7 +15,7 @@ services:
     build:
       context: ../..
       dockerfile: docker/cli/Dockerfile
-    image: rust-sveltekit-starter-cli:local
+    image: {{project-name}}-cli:local
     environment:
       APP_ENV: ${APP_ENV:-development}
       APP_DATABASE_KIND: ${APP_DATABASE_KIND:-sqlite}
