@@ -32,18 +32,15 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 
 ## In progress
 
-- CI verification of the restructure (full gate: rust, web, database,
-  e2e, docs/architecture) — pending at time of writing.
-- Fresh-agent switching test (explain architecture, run gate, place a
-  small change from the repo alone) — not yet recorded.
+- Nothing in flight. CI verified green 2026-12-31 (rust, web,
+  database, e2e, docs/architecture); fresh-agent switching test
+  simulated from AGENTS.md + docs/ alone: architecture, rules, state
+  and next step all statable without chat history.
 
 ## Next
 
-1. Confirm CI green; fix any drift the checks surface.
-2. Record the switching-test result here; trim `AGENTS.md` if a fresh
-   agent stumbles on discoverable content.
-3. Tag a release to publish both images; verify GHCR tags.
-4. Replace the notes slice with the first real feature when a project
+1. Tag a release to publish both images; verify GHCR tags.
+2. Replace the notes slice with the first real feature when a project
    starts (README removal checklist).
 
 ## Known gaps / traps
