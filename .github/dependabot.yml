@@ -25,3 +25,19 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /docker/web
+    schedule:
+      interval: weekly
+    groups:
+      docker-web:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /docker/cli
+    schedule:
+      interval: weekly
+    groups:
+      docker-cli:
+        patterns: ["*"]

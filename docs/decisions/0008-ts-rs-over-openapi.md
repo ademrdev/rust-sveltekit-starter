@@ -1,7 +1,13 @@
+---
+title: 0008. ts-rs generated types over OpenAPI (for now)
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0008. ts-rs generated types over OpenAPI (for now)
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 

@@ -14,3 +14,12 @@ web/playwright-report
 *.db-journal
 *.db-wal
 *.db-shm
+# Docs, agent files and CI never enter an image (build context is the
+# repository root for docker/web and docker/cli Dockerfiles).
+docs
+scripts
+.cursor
+AGENTS.md
+GEMINI.md
+CHANGELOG.md
+README.md

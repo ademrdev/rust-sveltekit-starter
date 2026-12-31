@@ -4,6 +4,8 @@
 
 # Local environment and data (never commit secrets or databases)
 .env
+.env.*
+!.env.example
 /data/
 *.db
 *.db-shm

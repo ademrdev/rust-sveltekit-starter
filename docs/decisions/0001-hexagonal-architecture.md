@@ -1,7 +1,19 @@
+---
+title: 0001. Hexagonal architecture
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0001. Hexagonal architecture
 
-- Status: Accepted
-- Date: 2026-12-31
+> **Amended by** [ADR 0010](0010-ports-in-domain-boxfuture.md) (business
+> ports/repositories move from application to domain), [ADR 0012](0012-operational-ports-in-application.md)
+> (operational ports, config and binary boundaries) and
+> [ADR 0013](0013-adapter-web-docker-structure.md) (adapter/web/docker
+> structure). The dependency-direction decision below still stands.
+
 
 ## Context
 

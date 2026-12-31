@@ -1,10 +1,25 @@
+---
+title: Deployment
+kind: guide
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # Deployment
 
-One image, every platform. The `Dockerfile` builds the SvelteKit frontend,
-embeds it in the Rust `website` binary, and produces a minimal non-root
-runtime image that also contains the `cli` binary. No platform files are
-baked into the template — the recipes below are copy-and-adjust starting
-points, not guesses committed to your repository.
+Two images, every platform. `docker/web/Dockerfile` builds the SvelteKit
+frontend, embeds it in the Rust `website` binary, and produces a minimal
+non-root runtime image (entrypoint `website`) that also contains the
+`cli` binary for migrations. `docker/cli/Dockerfile` builds a `cli`-only
+job image for platforms that run jobs separately. Build context is the
+repository root for both. No platform files are baked into the template —
+the recipes below are copy-and-adjust starting points, not guesses
+committed to your repository.
+
+Local compose files: `docker/web/compose.yml` (app + PostgreSQL),
+`docker/web/dev.compose.yml` (dev services only) and
+`docker/cli/compose.yml` (CLI job behind a profile).
 
 Two rules hold on every platform:
 
@@ -13,7 +28,7 @@ Two rules hold on every platform:
    until then the website reports not-ready on `GET /ready`. Order: deploy
    image, run migrate, then shift traffic (or accept brief not-ready while
    the platform health-checks). Schema changes must stay compatible with
-   the previously running code until the contract step — see ADR 0007
+   the previously running code until the contract step — see [ADR 0007](../decisions/0007-explicit-forward-only-migrations.md)
    (expand-and-contract).
 2. **Configuration is environment variables.** Nothing to mount, nothing to
    template. Secrets go through the platform's secret store, never into an
@@ -40,10 +55,12 @@ graceful on SIGTERM.
 
 ## Publishing the image
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the
-image and pushes it to GHCR as `ghcr.io/<owner>/<repo>:<tag>` and `:latest`.
-Publishing is not deploying: nothing rolls out automatically. Deploy a
-specific tag, not `latest`, so rollbacks are a redeploy of the previous tag.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds
+both images and pushes them to GHCR as `ghcr.io/<owner>/<repo>:<tag>`
+(web, plus `:latest`) and `ghcr.io/<owner>/<repo>-cli:<tag>` (cli, plus
+`:latest`). Publishing is not deploying: nothing rolls out
+automatically. Deploy a specific tag, not `latest`, so rollbacks are a
+redeploy of the previous tag.
 
 ## Fly.io
 
@@ -53,7 +70,7 @@ app = "your-app-name"
 primary_region = "sin"
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = "docker/web/Dockerfile"
 
 [env]
   APP_ENV = "production"
@@ -139,9 +156,10 @@ PostgreSQL, replace the volume with `APP_DATABASE_KIND=postgres` and a
 `DATABASE_URL` pointing at your database; keep the database off the public
 internet.
 
-`docker-compose.yml` in this repository is for local PostgreSQL
-development only. It is not the production mechanism, on a VPS or anywhere
-else.
+`docker/web/dev.compose.yml` in this repository is for local PostgreSQL
+development only, and `docker/web/compose.yml` is a local full-stack
+convenience. Neither is the production mechanism on a VPS or anywhere
+else unless you deliberately choose compose as your deployment tool.
 
 ## SQLite in production, honestly
 
@@ -157,7 +175,7 @@ else.
   before you need one.
 - **Rollback** is redeploying the previous image tag plus, if a migration
   was destructive, restoring the backup. Migrations are forward-only
-  (ADR 0007).
+  ([ADR 0007](../decisions/0007-explicit-forward-only-migrations.md)).
 
 ## PostgreSQL in production
 

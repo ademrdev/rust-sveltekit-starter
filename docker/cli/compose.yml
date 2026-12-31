@@ -1,0 +1,28 @@
+# CLI job image as a compose service, behind a profile so it never
+# starts with a plain `up`: it is a one-off job, not a service.
+#
+# Usage (from the repository root):
+#   docker compose -f docker/cli/compose.yml --profile cli run --rm cli migrate
+#   docker compose -f docker/cli/compose.yml --profile cli run --rm cli migrate status
+#
+# Defaults to SQLite on a named volume. For PostgreSQL, set
+# APP_DATABASE_KIND=postgres and DATABASE_URL in the environment (the
+# database itself comes from docker/web/dev.compose.yml or your
+# provider; this file deliberately does not start one).
+services:
+  cli:
+    profiles: ["cli"]
+    build:
+      context: ../..
+      dockerfile: docker/cli/Dockerfile
+    image: rust-sveltekit-starter-cli:local
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      APP_DATABASE_KIND: ${APP_DATABASE_KIND:-sqlite}
+      APP_SQLITE_PATH: /app/data/app.db
+      DATABASE_URL: ${DATABASE_URL:-}
+    volumes:
+      - cli-data:/app/data
+
+volumes:
+  cli-data:

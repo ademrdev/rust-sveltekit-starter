@@ -180,3 +180,17 @@ jobs:
           name: playwright-report
           path: web/playwright-report/
           retention-days: 7
+
+  docs-architecture:
+    name: Docs and architecture (frontmatter, links, dependency rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Rust 1.101.0 (cargo metadata for the allowlist)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.101.0
+      - name: Documentation checks
+        run: python3 scripts/check-docs.py
+      - name: Architecture checks
+        run: python3 scripts/check-architecture.py

@@ -1,0 +1,45 @@
+# Development services only: backing services for local development,
+# never the app itself. Run the app on the host (`just dev-api`,
+# `just dev-web`) and let it talk to these.
+#
+# Usage (from the repository root):
+#   docker compose -f docker/web/dev.compose.yml up -d
+#   APP_DATABASE_KIND=postgres \
+#   DATABASE_URL=postgres://app:app@127.0.0.1:5432/app \
+#   just migrate
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Redis is a documented example only, not a shipped service: the
+  # template has no cache/queue port yet (YAGNI). When a project adds
+  # one (an outgoing adapter, e.g. outgoing/redis-...), uncomment this
+  # and wire it like PostgreSQL above.
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 10
+
+volumes:
+  postgres-data:
+  # redis-data:

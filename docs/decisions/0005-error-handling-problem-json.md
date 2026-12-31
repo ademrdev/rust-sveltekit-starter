@@ -1,7 +1,17 @@
+---
+title: 0005. Typed errors inside, problem+json at the boundary
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0005. Typed errors inside, problem+json at the boundary
 
-- Status: Accepted
-- Date: 2026-12-31
+> **Amended by** [ADR 0011](0011-port-error-ownership.md): port/repository
+> error types are owned by domain beside their traits, not by
+> application. The boundary shape (problem+json, CLI exit codes) stands.
+
 
 ## Context
 

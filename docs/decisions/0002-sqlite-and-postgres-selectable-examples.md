@@ -1,7 +1,13 @@
+---
+title: 0002. SQLite and PostgreSQL as selectable examples
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0002. SQLite and PostgreSQL as selectable examples
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 
@@ -15,7 +21,7 @@ to carry both forever.
 
 Ship both as paired examples. Each database is its own outgoing adapter
 crate (`outgoing-sqlite-relora`, `outgoing-postgres-relora`) implementing
-the same application port, with its own Relora models, migrations and
+the same domain repository, with its own Relora models, migrations and
 dependencies. SQLite is the default wiring so the template runs with no
 external service; PostgreSQL is the tested alternative. The developer
 chooses one per project and removes the other using the README checklist.
@@ -35,4 +41,4 @@ separate so ORM types never leak into domain/application.
   portable operations. Accepted for a starter; a project that commits to
   one database can then use its full feature set.
 - SQLite's limits are documented honestly: persistent volume, single
-  instance, explicit backup story (see docs/deployment.md).
+  instance, explicit backup story (see ../guides/deployment.md).

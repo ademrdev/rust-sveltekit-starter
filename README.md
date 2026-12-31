@@ -53,11 +53,16 @@ just docker-build
 docker run --rm -p 3000:3000 -v app-data:/app/data rust-sveltekit-starter
 ```
 
+A `cli`-only job image is available too (`just docker-build-cli`,
+`docker/cli/Dockerfile`), and compose files live beside each Dockerfile
+under `docker/` (see [Deployment](#deployment)).
+
 Before pushing, run the same gates CI runs:
 
 ```sh
-just check-all   # Rust: fmt, clippy, nextest, doc. Web: lint, format,
-                 # svelte-check, vitest, build.
+just check-all   # Rust: fmt, clippy, nextest, doc, architecture and
+                 # docs checks. Web: lint, format, svelte-check,
+                 # vitest, build.
 just e2e         # Playwright against the real website binary
 ```
 
@@ -69,30 +74,38 @@ transport-independent (the same notes operations run over HTTP and the CLI).
 
 ```
 crates/
-  domain/                          Pure domain types and rules. No I/O.
-  application/                     Use cases and ports. Depends on domain.
+  domain/                          Entities, values, events, errors,
+                                   services, ports, repositories. No I/O.
+  application/                     Use cases, DTOs, actor, operational
+                                   ports. Depends on domain.
   config/                          Env vars -> typed structs. Binaries only.
   infrastructure/
     incoming/http-axum/            Axum API, DTOs, embedded web assets.
     incoming/cli-clap/             CLI commands over the same core.
     outgoing/sqlite-relora/        SQLite adapter (default wiring).
     outgoing/postgres-relora/      PostgreSQL adapter (tested alternative).
+    outgoing/conformance/          Shared repository conformance suite.
 bins/
   website/                         Composition root: HTTP server binary.
   cli/                             Composition root: migrate/seed/notes CLI.
 web/                               SvelteKit frontend (static build).
-docs/adr/                          Architecture decision records.
+docker/web/, docker/cli/           Per-target images and compose files.
+docs/                              Decisions, specs, guides, reference,
+                                   research, runbooks, state (index:
+                                   docs/README.md).
+scripts/                           Architecture + docs checks (CI gates).
 ```
 
 | Crate | Package | Role |
 | --- | --- | --- |
-| `crates/domain` | `domain` | Entities, value objects, domain errors. No framework or I/O dependencies. |
-| `crates/application` | `application` | Use cases, ports (traits) and port error types. Commands carry an explicit actor identity. |
+| `crates/domain` | `domain` | Entities, values, events, invariant errors, domain services, business ports and repositories (traits returning `BoxFuture`, error types beside traits). Only dependency: `thiserror`. |
+| `crates/application` | `application` | Use cases (the driving ports), DTOs, actor identity, operational ports (migration/readiness). Depends on domain only. |
 | `crates/config` | `config` | Hand-rolled env-var loader into typed structs; validates everything at startup. Used only by binaries. |
 | `crates/infrastructure/incoming/http-axum` | `incoming-http-axum` | Axum routes, boundary DTOs (ts-rs source), RFC 9457 problem+json errors, rust-embed static serving behind the `embed-web` feature. |
 | `crates/infrastructure/incoming/cli-clap` | `incoming-cli-clap` | Clap CLI: notes CRUD, `migrate`, `migrate status`, `seed`. Exit codes 0/1/2. |
 | `crates/infrastructure/outgoing/sqlite-relora` | `outgoing-sqlite-relora` | Relora models, migrations and repository for SQLite. |
 | `crates/infrastructure/outgoing/postgres-relora` | `outgoing-postgres-relora` | Relora models, migrations and repository for PostgreSQL. |
+| `crates/infrastructure/outgoing/conformance` | `outgoing-conformance` | Test-support: shared repository conformance suite both database adapters run. |
 | `bins/website` | `website` | Wires config + adapters into the HTTP server. Never migrates; reports not-ready while migrations are pending. |
 | `bins/cli` | `cli` | Wires config + adapters into the CLI. The only place migrations run. |
 | `web/` | — | SvelteKit (adapter-static SPA, SSR off), shadcn-svelte on Tailwind v4, typed fetch wrapper over ts-rs generated types. |
@@ -126,7 +139,10 @@ full with their sharp edges:
 7. **Production code never panics** — typed errors handled at the boundary.
 8. **Strict Clippy** — `all` + `pedantic`, warnings are errors in CI.
 
-Why things are the way they are is recorded in [docs/adr/](docs/adr/).
+Why things are the way they are is recorded in [docs/decisions/](docs/decisions/);
+start from the [docs index](docs/README.md) and
+[docs/state/current.md](docs/state/current.md). Agents: `AGENTS.md` is
+the canonical rulebook (nested deltas in `crates/` and `web/`).
 
 ## Configuration
 
@@ -152,7 +168,7 @@ allowlisted public struct for the frontend — never the real config.
 
 SQLite and PostgreSQL are **selectable examples, not a runtime feature**:
 each lives in its own outgoing adapter crate implementing the same
-application port, with its own Relora models, migrations and dependencies.
+domain repository, with its own Relora models, migrations and dependencies.
 SQLite is the default wiring so the template runs with no external service;
 PostgreSQL is the tested alternative. Pick one per project and remove the
 other ([checklist](#remove-the-postgresql-adapter)).
@@ -168,10 +184,12 @@ just seed             # development seed data (never in production)
 The website binary never migrates on startup — it checks schema
 compatibility and reports not-ready (`GET /ready`) while migrations are
 pending. It observes; it does not mutate. Rollback is a restore or a new
-forward migration; see ADR 0007 for expand-and-contract.
+forward migration; see [ADR 0007](docs/decisions/0007-explicit-forward-only-migrations.md)
+for expand-and-contract.
 
-For local PostgreSQL development, `docker compose up -d` starts one
-(local development only — not a production mechanism), then:
+For local PostgreSQL development, `just dev-services` starts one via
+`docker/web/dev.compose.yml` (development services only — not a
+production mechanism), then:
 
 ```sh
 APP_DATABASE_KIND=postgres \
@@ -183,7 +201,7 @@ just migrate
 instance (no horizontal scaling), and a backup story you actually run —
 Litestream-style continuous replication is the sanctioned pattern, not
 baked in. If the project outgrows that, that is what the PostgreSQL
-adapter is for. See [docs/deployment.md](docs/deployment.md).
+adapter is for. See [docs/guides/deployment.md](docs/guides/deployment.md).
 
 ## API types
 
@@ -199,29 +217,35 @@ CI regenerates and fails on drift. The frontend calls the API through a
 hand-written typed fetch wrapper; all paths are relative (`/api/...`), so
 there is no CORS anywhere. **Upgrade trigger:** when the API becomes public
 or grows beyond roughly 15 endpoints, move to OpenAPI (utoipa +
-openapi-typescript/openapi-fetch) — ADR 0008 records why ts-rs is right
-until then.
+openapi-typescript/openapi-fetch) — [ADR 0008](docs/decisions/0008-ts-rs-over-openapi.md)
+records why ts-rs is right until then.
 
 ## Authentication
 
 The template ships auth-ready **seams**, not an auth system: application
 commands receive an explicit actor identity, and the HTTP adapter has one
 documented authentication extractor point returning 401 problem+json.
-[docs/authentication.md](docs/authentication.md) records the sanctioned
+[docs/guides/authentication.md](docs/guides/authentication.md) records the sanctioned
 pattern for projects that need auth — server-side sessions with HttpOnly,
 Secure, SameSite cookies, Argon2id password hashing, and why JWTs in
 localStorage are banned here.
 
 ## Deployment
 
-One multi-stage `Dockerfile`: pnpm web build, Rust binaries with the
-frontend embedded, minimal non-root runtime with `website` as entrypoint
-and `cli` alongside so migrations run in the deployed environment. No
-platform files are baked in; [docs/deployment.md](docs/deployment.md) has
-copy-and-adjust recipes for Fly.io, InstaBox and a plain VPS.
+Per-target Dockerfiles under `docker/`: `docker/web/Dockerfile` (pnpm
+web build, Rust binaries with the frontend embedded, minimal non-root
+runtime, `website` entrypoint with `cli` alongside for migrations) and
+`docker/cli/Dockerfile` (`cli`-only job image). Build context is the
+repository root for both. Compose files sit beside them:
+`docker/web/compose.yml` (app + PostgreSQL),
+`docker/web/dev.compose.yml` (dev services only) and
+`docker/cli/compose.yml` (CLI job behind a profile). No platform files
+are baked in; [docs/guides/deployment.md](docs/guides/deployment.md)
+has copy-and-adjust recipes for Fly.io, InstaBox and a plain VPS.
 
-There is no automatic deployment. Pushing a `v*` tag builds and publishes
-the image to GHCR; deploying it is a deliberate act. CD is per-project.
+There is no automatic deployment. Pushing a `v*` tag builds and
+publishes both images to GHCR (`<repo>` and `<repo>-cli`); deploying is
+a deliberate act. CD is per-project.
 
 ## CI
 
@@ -237,13 +261,17 @@ concurrency cancellation:
   both SQLite and a PostgreSQL service container.
 - **End-to-end** — Playwright Chromium against the real `embed-web` binary
   with a throwaway database.
+- **Docs and architecture** — frontmatter/links/index/shim checks and
+  the dependency allowlist + banned-pattern greps
+  (`scripts/check-docs.py`, `scripts/check-architecture.py`).
 
 Deliberately not gates: coverage (reported only — a coverage gate rewards
 duplicated tests), mutation testing (weekly workflow, domain + application
-only), grouped weekly Dependabot for Cargo, pnpm and GitHub Actions.
+only), grouped weekly Dependabot for Cargo, pnpm, GitHub Actions and both
+Dockerfiles.
 
 **Branch protection** cannot be baked into a template repository, so set it
-up in your generated project: require the four CI jobs to pass before
+up in your generated project: require the five CI jobs to pass before
 merging to `main`, and require branches to be up to date.
 
 ## Removal checklists
@@ -257,8 +285,9 @@ merging to `main`, and require branches to be up to date.
 3. Remove `DATABASE_URL` handling from `crates/config` and `.env.example`
    if nothing else uses it; `APP_DATABASE_KIND` can go too once only one
    database remains.
-4. Remove the PostgreSQL service and steps from the `database` CI job, and
-   delete `docker-compose.yml`.
+4. Remove the PostgreSQL service and steps from the `database` CI job;
+   simplify `docker/web/compose.yml` and delete
+   `docker/web/dev.compose.yml` if nothing else needs dev services.
 5. `cargo machete` and `just check-all` to confirm nothing dangles.
 
 ### Remove the SQLite adapter (keep PostgreSQL)
@@ -270,8 +299,8 @@ merging to `main`, and require branches to be up to date.
    `APP_SQLITE_PATH` from config and `.env.example`.
 3. Remove the SQLite steps from the `database` CI job; point `just
    e2e-serve` at a PostgreSQL database instead of the throwaway file.
-4. Remove the `/app/data` volume notes from the `Dockerfile` and
-   deployment docs.
+4. Remove the `/app/data` volume notes from `docker/web/Dockerfile`
+   and the deployment docs.
 
 ### Remove the CLI binary
 
@@ -281,21 +310,24 @@ move `migrate` somewhere else (for example a `website migrate` subcommand)
 
 1. Delete `bins/cli/` and, if nothing else uses it,
    `crates/infrastructure/incoming/cli-clap/`.
-2. Remove workspace entries, root dependencies, the `cli` copy from the
-   `Dockerfile`, and the `migrate`/`seed`/`build-cli` justfile recipes
+2. Remove workspace entries, root dependencies, the `cli` copy from
+   `docker/web/Dockerfile`, the whole `docker/cli/` directory, and the
+   `migrate`/`seed`/`build-cli`/`docker-build-cli` justfile recipes
    (pointing them at the replacement runner).
 
 ### Remove the notes example
 
 The slice is deletable as a unit:
 
-1. Domain: note entity and errors in `crates/domain`.
-2. Application: note use cases and the repository port in
-   `crates/application`.
+1. Domain: note entity/values/errors in `crates/domain/src/`
+   (`entities/`, `values/`, `errors/`) and the note repository trait
+   in `repositories/`.
+2. Application: note use cases in `crates/application/src/use_cases/`
+   and note DTOs in `dtos/`.
 3. Adapters: note routes/DTOs in `incoming-http-axum`, note commands in
-   `incoming-cli-clap`, note models/repositories/migrations in both
-   outgoing adapters, and the seed data.
-4. Web: the notes route and `web/src/lib/notes-slice/`, then
+   `incoming-cli-clap`, note records/repositories/migrations in both
+   outgoing adapters, the note conformance suite cases, and seed data.
+4. Web: the notes route and `web/src/lib/features/notes/`, then
    `just gen-types` to drop the generated note types.
 5. Tests at each level, including the Playwright CRUD test — replace it
    with an equivalent test for your first real feature.

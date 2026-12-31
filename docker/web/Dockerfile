@@ -1,12 +1,13 @@
-# Multi-stage production image: pnpm web build -> Rust binaries with the
-# static frontend embedded -> minimal non-root runtime containing both the
-# `website` binary (entrypoint) and the `cli` binary (so `migrate` runs in
-# the deployed environment). Runs unchanged on Fly, InstaBox, a VPS or
-# Kubernetes; see docs/deployment.md.
+# Web image: pnpm frontend build -> Rust binaries with the static frontend
+# embedded -> minimal non-root runtime. The entrypoint is `website`; the
+# `cli` binary is included alongside so migrations run in the deployed
+# environment (`/usr/local/bin/cli migrate`). Migrations are explicit,
+# never automatic: the website reports not-ready until they are applied.
 #
-# Migrations are explicit, never automatic: after deploying a new image, run
-#   /usr/local/bin/cli migrate
-# in the deployed environment (the website reports not-ready until then).
+# Build context is the repository root (Cargo workspace + web/):
+#   docker build -f docker/web/Dockerfile -t rust-sveltekit-starter .
+# Shared stages are duplicated in docker/cli/Dockerfile on purpose: each
+# Dockerfile stays readable alone (see docs/decisions/0013).
 
 # --- Stage 1: build the SvelteKit frontend (static output in web/build) ---
 FROM node:24-alpine AS web
@@ -37,8 +38,8 @@ USER app
 WORKDIR /app
 # Bind all interfaces in the container; platforms may override the port via
 # the PORT environment variable. SQLite lives under /app/data — mount a
-# persistent volume there (see docs/deployment.md). PostgreSQL deployments
-# set APP_DATABASE_KIND=postgres and DATABASE_URL instead.
+# persistent volume there (see docs/guides/deployment.md). PostgreSQL
+# deployments set APP_DATABASE_KIND=postgres and DATABASE_URL instead.
 ENV APP_BIND_ADDR=0.0.0.0:3000 \
     APP_SQLITE_PATH=/app/data/app.db
 EXPOSE 3000

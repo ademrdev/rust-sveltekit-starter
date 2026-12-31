@@ -1,7 +1,13 @@
+---
+title: 0009. Observability via tracing, no OpenTelemetry exporter yet
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # ADR 0009: Observability via tracing, no OpenTelemetry exporter yet
 
-Status: accepted
-Date: 2026-12-31
 
 ## Context
 

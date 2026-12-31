@@ -1,8 +1,9 @@
 name: Release
 
-# Publishing an image is not deploying it. This workflow builds the Docker
-# image on a version tag and pushes it to GHCR; deploying that image to a
-# platform is a deliberate, separate act (see docs/deployment.md).
+# Publishing images is not deploying them. This workflow builds the web
+# and cli Docker images on a version tag and pushes them to GHCR;
+# deploying an image to a platform is a deliberate, separate act (see
+# docs/guides/deployment.md and docs/runbooks/release.md).
 on:
   push:
     tags: ["v*"]
@@ -13,8 +14,18 @@ permissions:
 
 jobs:
   image:
-    name: Build and push Docker image
+    name: Build and push ${{ matrix.target }} image
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: web
+            dockerfile: docker/web/Dockerfile
+            image: ghcr.io/${{ github.repository }}
+          - target: cli
+            dockerfile: docker/cli/Dockerfile
+            image: ghcr.io/${{ github.repository }}-cli
     steps:
       - uses: actions/checkout@v5
       - name: Log in to GHCR
@@ -27,7 +38,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: ${{ matrix.dockerfile }}
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
-            ghcr.io/${{ github.repository }}:latest
+            ${{ matrix.image }}:${{ github.ref_name }}
+            ${{ matrix.image }}:latest

@@ -28,8 +28,16 @@ build:
 build-cli:
     cargo build --release -p cli
 
-# Everything CI gates on the Rust side. Requires cargo-nextest (see above).
-check:
+# Architecture gate: dependency allowlist + banned-pattern greps.
+check-architecture:
+    python3 scripts/check-architecture.py
+
+# Docs gate: frontmatter, links, index, shims, line budgets.
+check-docs:
+    python3 scripts/check-docs.py
+
+# Rust gate plus architecture and docs (requires cargo-nextest).
+check: check-architecture check-docs
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
     cargo nextest run --workspace
@@ -89,9 +97,21 @@ e2e-serve:
 e2e:
     cd web && pnpm test:e2e
 
-# Build the production Docker image (website entrypoint, cli alongside).
+# Build the web Docker image (docker/web/Dockerfile, root context).
 docker-build:
-    docker build -t rust-sveltekit-starter .
+    docker build -f docker/web/Dockerfile -t rust-sveltekit-starter .
+
+# Build the CLI Docker image (cli entrypoint only, for job runners).
+docker-build-cli:
+    docker build -f docker/cli/Dockerfile -t rust-sveltekit-starter-cli .
+
+# Start dev services only (PostgreSQL via docker/web/dev.compose.yml).
+dev-services:
+    docker compose -f docker/web/dev.compose.yml up -d
+
+# Stop development services.
+dev-services-down:
+    docker compose -f docker/web/dev.compose.yml down
 
 # Check dependencies against the RustSec advisory database.
 audit:

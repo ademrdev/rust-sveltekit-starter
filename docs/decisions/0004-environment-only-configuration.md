@@ -1,7 +1,13 @@
+---
+title: 0004. Environment-only configuration
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0004. Environment-only configuration
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 

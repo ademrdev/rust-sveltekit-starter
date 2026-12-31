@@ -1,7 +1,13 @@
+---
+title: 0006. Auth seams, not an auth system
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0006. Auth seams, not an auth system
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 
@@ -21,7 +27,7 @@ sessions or OAuth provider in the template.
   user later without application changes.
 - The HTTP adapter has one documented authentication extractor point,
   returning 401 in the problem+json shape when authentication is absent.
-- docs/authentication.md records the sanctioned pattern for projects that
+- ../guides/authentication.md records the sanctioned pattern for projects that
   need auth: server-side sessions with HttpOnly, Secure, SameSite cookies
   (revocable), Argon2id password hashing, explicit warning against JWTs in
   localStorage. OAuth provider choice stays per-project.

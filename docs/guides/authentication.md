@@ -1,6 +1,14 @@
+---
+title: Authentication: seams and the sanctioned pattern
+kind: guide
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # Authentication
 
-The template ships auth-ready **seams**, not an auth system (ADR 0006): no
+The template ships auth-ready **seams**, not an auth system ([ADR 0006](../decisions/0006-auth-seams-not-auth-system.md)): no
 user accounts, no password hashing, no sessions, no OAuth provider. This
 document records the sanctioned pattern for when a project needs auth, so
 it is implemented deliberately rather than improvised under deadline
@@ -73,9 +81,9 @@ password login does.
 
 ## Adding auth to a generated project
 
-1. Add user/session persistence behind an application port in the chosen
+1. Add user/session persistence behind a domain port/repository in the chosen
    database adapter (new tables, forward-only migration).
-2. Implement login/logout/register use cases in the application layer,
+2. Implement login/logout/register use cases in `application/use_cases/`,
    returning an actor.
 3. Wire the HTTP extractor to resolve the session cookie to that actor;
    unauthenticated requests to protected routes get 401 problem+json.

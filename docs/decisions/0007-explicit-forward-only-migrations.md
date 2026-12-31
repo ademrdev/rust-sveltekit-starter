@@ -1,7 +1,13 @@
+---
+title: 0007. Explicit, forward-only migrations
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0007. Explicit, forward-only migrations
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 
@@ -37,7 +43,7 @@ Migrations are explicit, never automatic:
 ## Consequences
 
 - Deploys have an explicit, observable migration step (see
-  docs/deployment.md for per-platform recipes); a failed migration stops
+  ../guides/deployment.md for per-platform recipes); a failed migration stops
   the deploy, not the running service.
 - Discipline required: schema changes must be backward-compatible with the
   currently running code until the contract step. That discipline is the

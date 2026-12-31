@@ -1,7 +1,13 @@
+---
+title: 0003. SvelteKit static SPA embedded in the Rust binary
+kind: adr
+status: accepted
+created: 2026-12-31
+updated: 2026-12-31
+---
+
 # 0003. SvelteKit static SPA embedded in the Rust binary
 
-- Status: Accepted
-- Date: 2026-12-31
 
 ## Context
 
