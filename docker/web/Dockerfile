@@ -10,7 +10,7 @@
 # Dockerfile stays readable alone (see docs/decisions/0013).
 
 # --- Stage 1: build the SvelteKit frontend (static output in web/build) ---
-FROM node:24-alpine AS web
+FROM node:26-alpine AS web
 WORKDIR /app/web
 RUN corepack enable && corepack prepare pnpm@12.31.0 --activate
 COPY web/ ./
