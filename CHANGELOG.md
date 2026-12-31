@@ -8,6 +8,11 @@ the template's release tags.
 
 ## Unreleased
 
+## v0.1.0 — 2026-12-31
+
+First tagged release of the template. Exercises GHCR publishing of
+the web and cli images.
+
 ### Fixed
 
 - SPA shell serving: the root path now always serves `200.html`
