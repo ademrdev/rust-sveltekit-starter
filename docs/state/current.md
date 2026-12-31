@@ -45,8 +45,13 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 
 ## Known gaps / traps
 
-- Docker builds are verified in CI/release, not on every dev machine;
-  compose files are YAML-validated locally.
+- Docker verified 2026-12-31 on InstaBox (Docker 29.8.2): both
+  images build from root context (web 172MB, cli 147MB); CLI
+  migrate/status on a SQLite volume; web image serves /health,
+  /ready, /api/* and the embedded shell; all three compose files
+  pass `docker compose config`, dev services and the full
+  app+PostgreSQL stack run (not-ready 503 before migrate, ready
+  after). Release/GHCR publishing still needs a tag (see Next).
 - shadcn-svelte CLI support for SvelteKit 3 is partial/undocumented;
   follow `docs/guides/shadcn-svelte.md` caveats before `add`.
 - Generated projects do not receive template updates; breaking

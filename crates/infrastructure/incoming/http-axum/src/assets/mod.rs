@@ -9,9 +9,10 @@
 //! Rules, in order:
 //! 1. `/api/*` never falls back to static content.
 //! 2. An exact file match wins, then `<path>.html`.
-//! 3. The SPA shell (`200.html`) is served only for `GET`/`HEAD`
-//!    requests that accept `text/html` and whose last path segment
-//!    has no `.` — a missing `app.js` is a 404, not HTML.
+//! 3. The SPA shell (`200.html`) is served for the root path, and
+//!    for `GET`/`HEAD` deep links that accept HTML (`text/html`,
+//!    `text/*` or `*/*` with q > 0) whose last path segment has
+//!    no `.` — a missing `app.js` is a 404, not HTML.
 //! 4. `/_app/immutable/*` is cached immutably for a year;
 //!    everything else is `no-cache` with an `ETag`, honouring
 //!    `If-None-Match` with 304.

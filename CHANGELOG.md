@@ -8,6 +8,15 @@ the template's release tags.
 
 ## Unreleased
 
+### Fixed
+
+- SPA shell serving: the root path now always serves `200.html`
+  (adapter-static SPA mode emits no `index.html`), and `Accept`
+  parsing honours media ranges (`text/html`, `text/*`, `*/*`,
+  q-values) instead of a substring check. Found by building and
+  running the Docker images; Docker verification recorded in
+  `docs/state/current.md`.
+
 ### Changed (breaking): hexagonal restructure
 
 A structural breaking change following a hexagonal-architecture audit
