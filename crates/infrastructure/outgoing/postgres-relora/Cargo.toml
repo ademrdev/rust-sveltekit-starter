@@ -12,7 +12,6 @@ workspace = true
 
 [dependencies]
 application.workspace = true
-async-trait.workspace = true
 domain.workspace = true
 jiff.workspace = true
 # `postgres` is Relora's default feature upstream; it is named
@@ -22,4 +21,5 @@ relora = { workspace = true, features = ["postgres"] }
 thiserror.workspace = true
 
 [dev-dependencies]
+outgoing-conformance.workspace = true
 tokio.workspace = true

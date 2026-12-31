@@ -1,31 +1,44 @@
-//! Use cases and ports: the application core of the hexagon.
+//! Use cases and DTOs: the application core of the hexagon.
 //!
 //! # Purpose
 //!
-//! [`NotesService`] implements the example notes use cases once, for
-//! every transport. It talks to the outside world only through the
-//! ports defined here: [`NoteRepository`] (storage),
-//! [`MigrationRunner`] (explicit schema migrations) and
-//! [`ReadinessCheck`] (whether the service may take traffic).
-//! Incoming adapters (HTTP, CLI) call the service; outgoing
-//! adapters (SQLite, PostgreSQL) implement the ports.
-//!
-//! Every command carries an explicit [`Actor`]. The template ships
-//! no authentication system, but the seam is real: when a project
-//! adds auth, the incoming adapter resolves the actor and the
-//! service can authorise against it without signature changes.
+//! - [`use_cases`]: one use case per file
+//!   ([`use_cases::CreateNote`], [`use_cases::ListNotes`],
+//!   [`use_cases::GetNote`], [`use_cases::UpdateNote`],
+//!   [`use_cases::DeleteNote`]). A use-case struct is the
+//!   driving port — there is no trait per use case and no
+//!   application `services/` layer; shared orchestration would
+//!   justify one only when it genuinely appears.
+//! - [`dtos`]: commands, queries and results in application
+//!   terms, distinct from wire DTOs in driving adapters.
+//! - [`Actor`]: the explicit principal every command carries.
+//!   The template ships no authentication system, but the seam
+//!   is real: when a project adds auth, the incoming adapter
+//!   resolves the actor and use cases can authorise against it
+//!   without signature changes.
+//! - [`ports`]: operational ports only
+//!   ([`ports::MigrationRunner`], [`ports::ReadinessCheck`]) —
+//!   the documented exception to "ports live in domain",
+//!   because migration/readiness are infrastructure concerns,
+//!   not business capabilities. Business repositories and
+//!   ports live in the domain crate.
+//! - [`AppError`]: the one error use cases return and driving
+//!   adapters match on, adding entity/id/field context to
+//!   domain and repository errors.
 //!
 //! # Boundaries
 //!
-//! Depends on `domain` only (plus `thiserror`/`async-trait`).
-//! Ports define their own error type ([`RepositoryError`]) with no
-//! driver detail, so database errors never leak inwards; adapters
-//! map their errors into it. This crate reads no environment
-//! variables and performs no I/O of its own.
+//! Depends on `domain` only (plus `thiserror`). This crate
+//! reads no environment variables, performs no I/O of its own,
+//! and names no transport, storage or framework type. Each
+//! repository/port call a use case makes is atomic (one call,
+//! one transaction in the adapter); a use case that must write
+//! across repositories atomically needs a Unit of Work port —
+//! see the project documentation for the sanctioned pattern.
 //!
 //! # Removal
 //!
-//! The notes service and ports are a removable example slice.
+//! The notes use cases and DTOs are a removable example slice.
 //! Replace them with your own use cases; keep ports only where
 //! they earn their place through testing, isolation or
 //! replaceability (rule 1, KISS).
@@ -41,13 +54,15 @@
 )]
 
 mod actor;
+pub mod dtos;
 mod error;
-mod ports;
-mod service;
+pub mod ports;
+pub mod use_cases;
 
 pub use actor::Actor;
-pub use error::{ApplicationError, RepositoryError};
+pub use error::AppError;
 pub use ports::{
-    MigrationReport, MigrationRunner, MigrationStatus, NoteRepository, ReadinessCheck,
+    MigrationError, MigrationReport, MigrationRunner, MigrationStatus, ReadinessCheck,
+    ReadinessError,
 };
-pub use service::NotesService;
+pub use use_cases::{CreateNote, DeleteNote, GetNote, ListNotes, NotesUseCases, UpdateNote};

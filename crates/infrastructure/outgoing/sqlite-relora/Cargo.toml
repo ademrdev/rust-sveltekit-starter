@@ -12,11 +12,11 @@ workspace = true
 
 [dependencies]
 application.workspace = true
-async-trait.workspace = true
 domain.workspace = true
 jiff.workspace = true
 relora = { workspace = true, features = ["sqlite"] }
 thiserror.workspace = true
 
 [dev-dependencies]
+outgoing-conformance.workspace = true
 tokio.workspace = true

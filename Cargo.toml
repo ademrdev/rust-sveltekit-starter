@@ -8,6 +8,7 @@ members = [
     "crates/infrastructure/incoming/cli-clap",
     "crates/infrastructure/outgoing/sqlite-relora",
     "crates/infrastructure/outgoing/postgres-relora",
+    "crates/infrastructure/outgoing/conformance",
     "bins/website",
     "bins/cli",
 ]
@@ -23,10 +24,10 @@ incoming-http-axum = { path = "crates/infrastructure/incoming/http-axum" }
 incoming-cli-clap = { path = "crates/infrastructure/incoming/cli-clap" }
 outgoing-sqlite-relora = { path = "crates/infrastructure/outgoing/sqlite-relora" }
 outgoing-postgres-relora = { path = "crates/infrastructure/outgoing/postgres-relora" }
+outgoing-conformance = { path = "crates/infrastructure/outgoing/conformance" }
 
 # External crates.
 anyhow = "1.0"
-async-trait = "0.1.95"
 axum = "0.8.9"
 clap = { version = "4.6", features = ["derive"] }
 dotenvy = "0.15"

@@ -4,7 +4,7 @@
 ///
 /// The template has no authentication system, so incoming adapters
 /// currently pass [`Actor::anonymous`]. When a project adds auth
-/// (see `docs/authentication.md`), the adapter resolves the real
+/// (see `docs/guides/authentication.md`), the adapter resolves the real
 /// identity at its boundary and passes it here; use cases then
 /// authorise against it without any signature change.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]

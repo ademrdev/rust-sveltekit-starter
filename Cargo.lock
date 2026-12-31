@@ -104,7 +104,6 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 name = "application"
 version = "0.1.0"
 dependencies = [
- "async-trait",
  "domain",
  "thiserror",
  "tokio",
@@ -120,17 +119,6 @@ dependencies = [
  "compression-core",
  "pin-project-lite",
  "tokio",
-]
-
-[[package]]
-name = "async-trait"
-version = "0.1.95"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e479a42d1e9018dfd6bc42c7c719078ec5a9f697a53520cbdf076569af6fcf9"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.14",
 ]
 
 [[package]]
@@ -342,8 +330,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "application",
- "clap",
  "config",
+ "domain",
  "incoming-cli-clap",
  "outgoing-postgres-relora",
  "outgoing-sqlite-relora",
@@ -942,7 +930,6 @@ name = "incoming-cli-clap"
 version = "0.1.0"
 dependencies = [
  "application",
- "async-trait",
  "clap",
  "domain",
  "thiserror",
@@ -954,15 +941,14 @@ name = "incoming-http-axum"
 version = "0.1.0"
 dependencies = [
  "application",
- "async-trait",
  "axum",
- "config",
  "domain",
  "jiff",
  "mime_guess",
  "rust-embed",
  "serde",
  "serde_json",
+ "thiserror",
  "tokio",
  "tower",
  "tower-http",
@@ -1227,13 +1213,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
+name = "outgoing-conformance"
+version = "0.1.0"
+dependencies = [
+ "domain",
+]
+
+[[package]]
 name = "outgoing-postgres-relora"
 version = "0.1.0"
 dependencies = [
  "application",
- "async-trait",
  "domain",
  "jiff",
+ "outgoing-conformance",
  "relora",
  "thiserror",
  "tokio",
@@ -1244,9 +1237,9 @@ name = "outgoing-sqlite-relora"
 version = "0.1.0"
 dependencies = [
  "application",
- "async-trait",
  "domain",
  "jiff",
+ "outgoing-conformance",
  "relora",
  "thiserror",
  "tokio",
@@ -2430,7 +2423,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "application",
- "axum",
  "config",
  "incoming-http-axum",
  "outgoing-postgres-relora",

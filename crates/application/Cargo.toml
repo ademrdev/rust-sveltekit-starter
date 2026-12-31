@@ -5,13 +5,12 @@ publish.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
-description = "Use cases and ports. Depends on the domain crate only."
+description = "Use cases, DTOs and operational ports. Depends on the domain crate only."
 
 [lints]
 workspace = true
 
 [dependencies]
-async-trait.workspace = true
 domain.workspace = true
 thiserror.workspace = true
 

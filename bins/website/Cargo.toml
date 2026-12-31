@@ -19,7 +19,6 @@ embed-web = ["incoming-http-axum/embed-web"]
 [dependencies]
 anyhow.workspace = true
 application.workspace = true
-axum.workspace = true
 config.workspace = true
 incoming-http-axum.workspace = true
 outgoing-postgres-relora.workspace = true
