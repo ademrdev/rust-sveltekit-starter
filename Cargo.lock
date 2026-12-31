@@ -1385,9 +1385,9 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "relora"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0cecc8933edb817daf14e6ab2311c019e42c71d820eb303c6a2f43fa8b480767"
+checksum = "9edbf64bb03a1ebd79df2f9c9c005a70694c1bc29b7bde7ad9a8f60a5a90da61"
 dependencies = [
  "relora-core",
  "relora-macros",
@@ -1398,9 +1398,9 @@ dependencies = [
 
 [[package]]
 name = "relora-core"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a64ad05081fcad565e5b617eaf7220dff406466126fc1f59855760cdc5ea03a8"
+checksum = "da1eb06e9f0fa2939bb147adb319a94954395cac8bd6bd07c0e8d454585b7d93"
 dependencies = [
  "futures-core",
  "jiff",
@@ -1411,9 +1411,9 @@ dependencies = [
 
 [[package]]
 name = "relora-macros"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c160319627d4a49eb27866da79b98526b7837d8b76c5b24c59ee1a3b873e8aa8"
+checksum = "21fb3232ad204aa5311fb51b7f7c61eb02076b3c8eaae7ad30e601c0d38a9ee6"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1422,9 +1422,9 @@ dependencies = [
 
 [[package]]
 name = "relora-migrate"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80b802ac8cc95e5e1cbf3122ef13f98675b05127f92e69fe6f6f1e3cf29dc3da"
+checksum = "6991b508f475de04a88819fb9dad405c0a1cec8991beb1be6e2b85e8d035df35"
 dependencies = [
  "relora-macros",
  "sha2",
@@ -1436,9 +1436,9 @@ dependencies = [
 
 [[package]]
 name = "relora-postgres"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c656cdbaf1d7a764e397c3187a42655fcc906a243c53f00ff21a40d1afae61ab"
+checksum = "35e1f154f07b1da0b8982fa4d2d052601b282ea9dcb38dd8242147bb14a7a9e4"
 dependencies = [
  "jiff",
  "relora-core",
@@ -1451,9 +1451,9 @@ dependencies = [
 
 [[package]]
 name = "relora-sqlite"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78bee496be5e0c72607822b3339810868167569b6dd3229266da3824521ae387"
+checksum = "a0c53712f2cb67dd365eab77a9e5a940cc4cf848667720b34e52ac8cc093cbc8"
 dependencies = [
  "jiff",
  "relora-core",

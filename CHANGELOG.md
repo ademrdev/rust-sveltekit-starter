@@ -10,6 +10,9 @@ the template's release tags.
 
 ### Changed
 
+- Relora updated 0.1.1 → 0.1.2 (housekeeping release, no API or
+  behaviour change; lockfile diff is the six Relora crates only).
+
 - Node moved from 24 to 26 everywhere (CI, Docker web stage, README
   prerequisite): Node 26 is Active LTS since 2026-10-28, 24 is in
   Maintenance. `@types/node` 26 and `tailwind-variants` 4 adopted.

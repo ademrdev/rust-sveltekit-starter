@@ -52,6 +52,9 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
   Node 26 pins everywhere, web group with TypeScript held on 6.x
   (typescript-eslint lacks TS 7 support; Dependabot ignores TS
   majors). Main CI green after merges.
+- Relora pinned at 0.1.2 (updated from 0.1.1, 2026-12-31; no API
+  change). Unreleased also carries the Node 26 / Actions updates;
+  no template release tagged for these yet.
 
 ## Next
 
