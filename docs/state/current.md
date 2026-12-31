@@ -29,6 +29,11 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 - Enforcement: `scripts/check-architecture.py` +
   `scripts/check-docs.py`, wired into `just check` and CI;
   release publishes web + cli images.
+- First release tagged `v0.1.0` (2026-12-31): release workflow
+  green, both images published to GHCR as public packages
+  `ghcr.io/ademrdev/rust-sveltekit-starter` and
+  `ghcr.io/ademrdev/rust-sveltekit-starter-cli`, each tagged
+  `v0.1.0` and `latest` (verified via GitHub packages API).
 
 ## In progress
 
@@ -39,8 +44,7 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 
 ## Next
 
-1. Tag a release to publish both images; verify GHCR tags.
-2. Replace the notes slice with the first real feature when a project
+1. Replace the notes slice with the first real feature when a project
    starts (README removal checklist).
 
 ## Known gaps / traps
@@ -51,7 +55,7 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
   /ready, /api/* and the embedded shell; all three compose files
   pass `docker compose config`, dev services and the full
   app+PostgreSQL stack run (not-ready 503 before migrate, ready
-  after). Release/GHCR publishing still needs a tag (see Next).
+  after). GHCR publishing verified with the `v0.1.0` tag.
 - shadcn-svelte CLI support for SvelteKit 3 is partial/undocumented;
   follow `docs/guides/shadcn-svelte.md` caveats before `add`.
 - Generated projects do not receive template updates; breaking
