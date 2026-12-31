@@ -8,13 +8,17 @@ the template's release tags.
 
 ## Unreleased
 
+## v0.1.1 — 2026-12-31
+
 ### Fixed
 
 - Stranger-test fixes: README now installs Rust tools with the pinned
   1.101 toolchain (cargo-nextest does not compile on older default
   toolchains) and documents the one-time Playwright browser download
   before `just e2e`; Docker image names and the default `APP_NAME`
-  now use the generated project name instead of the template's.
+  now use the generated project name instead of the template's; the
+  generated `docs/state/current.md` now carries a banner telling
+  generated projects to rewrite the template's state record.
 
 ## v0.1.0 — 2026-12-31
 
