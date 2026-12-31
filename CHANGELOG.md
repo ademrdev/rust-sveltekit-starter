@@ -8,6 +8,18 @@ the template's release tags.
 
 ## Unreleased
 
+### Changed
+
+- Node moved from 24 to 26 everywhere (CI, Docker web stage, README
+  prerequisite): Node 26 is Active LTS since 2026-10-28, 24 is in
+  Maintenance. `@types/node` 26 and `tailwind-variants` 4 adopted.
+- GitHub Actions updated (checkout v7, setup-node v7,
+  pnpm/action-setup v6, upload-artifact v7), clearing the Node 20
+  action deprecation warnings.
+- TypeScript held on 6.x: typescript-eslint does not support TS 7 yet
+  (typescript-eslint#10940); Dependabot ignores TS major updates
+  until it does.
+
 ## v0.1.1 — 2026-12-31
 
 ### Fixed

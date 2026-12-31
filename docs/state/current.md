@@ -48,6 +48,11 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
   simulated from AGENTS.md + docs/ alone: architecture, rules, state
   and next step all statable without chat history.
 
+- Dependabot PRs #1/#3/#4 merged 2026-12-31: Actions v7-era,
+  Node 26 pins everywhere, web group with TypeScript held on 6.x
+  (typescript-eslint lacks TS 7 support; Dependabot ignores TS
+  majors). Main CI green after merges.
+
 ## Next
 
 1. Replace the notes slice with the first real feature when a project
