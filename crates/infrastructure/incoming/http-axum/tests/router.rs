@@ -401,6 +401,39 @@ async fn deep_link_without_html_accept_is_404() {
 }
 
 #[tokio::test]
+async fn root_serves_shell_without_accept_header() {
+    let (status, headers, body) = send(router_with_fake_assets(spa_assets()), get("/")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CONTENT_TYPE], "text/html");
+    assert_eq!(body, "<html>shell</html>");
+}
+
+#[tokio::test]
+async fn deep_link_with_wildcard_accept_serves_shell() {
+    let request = Request::builder()
+        .method("GET")
+        .uri("/notes/42")
+        .header(header::ACCEPT, "*/*")
+        .body(Body::empty())
+        .unwrap();
+    let (status, _, body) = send(router_with_fake_assets(spa_assets()), request).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, "<html>shell</html>");
+}
+
+#[tokio::test]
+async fn deep_link_with_html_refused_is_404() {
+    let request = Request::builder()
+        .method("GET")
+        .uri("/notes/42")
+        .header(header::ACCEPT, "text/html;q=0, application/json")
+        .body(Body::empty())
+        .unwrap();
+    let (status, _, _) = send(router_with_fake_assets(spa_assets()), request).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
 async fn immutable_assets_are_cached_forever() {
     let (status, headers, body) = send(
         router_with_fake_assets(spa_assets()),

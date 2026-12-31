@@ -11,6 +11,11 @@ updated: 2026-12-31
 Handoff note, rewritten at each handoff (≤100 lines). History lives in
 git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 
+> **Generated from the template?** The state below describes the
+> template repository at generation time, not your project. Rewrite
+> this file as your project's first handoff (done / in progress /
+> next / gaps) before relying on it.
+
 ## Done
 
 - Template restructure implemented (spec
@@ -29,27 +34,35 @@ git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 - Enforcement: `scripts/check-architecture.py` +
   `scripts/check-docs.py`, wired into `just check` and CI;
   release publishes web + cli images.
+- Releases tagged `v0.1.0` and `v0.1.1` (2026-12-31): release
+  workflow green for both, images published to GHCR as public
+  packages `ghcr.io/ademrdev/rust-sveltekit-starter` and
+  `ghcr.io/ademrdev/rust-sveltekit-starter-cli`, each tagged
+  `v0.1.0`, `v0.1.1` and `latest` (verified via GitHub packages
+  API). `v0.1.1` carries the stranger-test fixes.
 
 ## In progress
 
-- CI verification of the restructure (full gate: rust, web, database,
-  e2e, docs/architecture) — pending at time of writing.
-- Fresh-agent switching test (explain architecture, run gate, place a
-  small change from the repo alone) — not yet recorded.
+- Nothing in flight. CI verified green 2026-12-31 (rust, web,
+  database, e2e, docs/architecture); fresh-agent switching test
+  simulated from AGENTS.md + docs/ alone: architecture, rules, state
+  and next step all statable without chat history.
 
 ## Next
 
-1. Confirm CI green; fix any drift the checks surface.
-2. Record the switching-test result here; trim `AGENTS.md` if a fresh
-   agent stumbles on discoverable content.
-3. Tag a release to publish both images; verify GHCR tags.
-4. Replace the notes slice with the first real feature when a project
+1. Replace the notes slice with the first real feature when a project
    starts (README removal checklist).
 
 ## Known gaps / traps
 
-- Docker builds are verified in CI/release, not on every dev machine;
-  compose files are YAML-validated locally.
+- Docker verified 2026-12-31 on InstaBox (Docker 29.8.2): both
+  images build from root context (web 172MB, cli 147MB); CLI
+  migrate/status on a SQLite volume; web image serves /health,
+  /ready, /api/* and the embedded shell; all three compose files
+  pass `docker compose config`, dev services and the full
+  app+PostgreSQL stack run (not-ready 503 before migrate, ready
+  after). GHCR publishing verified with the `v0.1.0` and
+  `v0.1.1` tags.
 - shadcn-svelte CLI support for SvelteKit 3 is partial/undocumented;
   follow `docs/guides/shadcn-svelte.md` caveats before `add`.
 - Generated projects do not receive template updates; breaking

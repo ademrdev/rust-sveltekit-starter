@@ -5,7 +5,7 @@
 # never automatic: the website reports not-ready until they are applied.
 #
 # Build context is the repository root (Cargo workspace + web/):
-#   docker build -f docker/web/Dockerfile -t rust-sveltekit-starter .
+#   docker build -f docker/web/Dockerfile -t {{project-name}} .
 # Shared stages are duplicated in docker/cli/Dockerfile on purpose: each
 # Dockerfile stays readable alone (see docs/decisions/0013).
 

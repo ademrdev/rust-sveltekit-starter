@@ -8,6 +8,32 @@ the template's release tags.
 
 ## Unreleased
 
+## v0.1.1 — 2026-12-31
+
+### Fixed
+
+- Stranger-test fixes: README now installs Rust tools with the pinned
+  1.101 toolchain (cargo-nextest does not compile on older default
+  toolchains) and documents the one-time Playwright browser download
+  before `just e2e`; Docker image names and the default `APP_NAME`
+  now use the generated project name instead of the template's; the
+  generated `docs/state/current.md` now carries a banner telling
+  generated projects to rewrite the template's state record.
+
+## v0.1.0 — 2026-12-31
+
+First tagged release of the template. Exercises GHCR publishing of
+the web and cli images.
+
+### Fixed
+
+- SPA shell serving: the root path now always serves `200.html`
+  (adapter-static SPA mode emits no `index.html`), and `Accept`
+  parsing honours media ranges (`text/html`, `text/*`, `*/*`,
+  q-values) instead of a substring check. Found by building and
+  running the Docker images; Docker verification recorded in
+  `docs/state/current.md`.
+
 ### Changed (breaking): hexagonal restructure
 
 A structural breaking change following a hexagonal-architecture audit

@@ -99,11 +99,11 @@ e2e:
 
 # Build the web Docker image (docker/web/Dockerfile, root context).
 docker-build:
-    docker build -f docker/web/Dockerfile -t rust-sveltekit-starter .
+    docker build -f docker/web/Dockerfile -t "$(basename "$PWD")" .
 
 # Build the CLI Docker image (cli entrypoint only, for job runners).
 docker-build-cli:
-    docker build -f docker/cli/Dockerfile -t rust-sveltekit-starter-cli .
+    docker build -f docker/cli/Dockerfile -t "$(basename "$PWD")-cli" .
 
 # Start dev services only (PostgreSQL via docker/web/dev.compose.yml).
 dev-services:
