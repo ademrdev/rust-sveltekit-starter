@@ -17,6 +17,11 @@ updates:
     groups:
       web:
         patterns: ["*"]
+    # typescript-eslint does not support TypeScript 7 yet (checked
+    # 2026-12-31, typescript-eslint#10940); hold TS on 6.x until it does.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
