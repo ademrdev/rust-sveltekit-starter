@@ -8,6 +8,14 @@ the template's release tags.
 
 ## Unreleased
 
+### Fixed
+
+- Stranger-test fixes: README now installs Rust tools with the pinned
+  1.101 toolchain (cargo-nextest does not compile on older default
+  toolchains) and documents the one-time Playwright browser download
+  before `just e2e`; Docker image names and the default `APP_NAME`
+  now use the generated project name instead of the template's.
+
 ## v0.1.0 — 2026-12-31
 
 First tagged release of the template. Exercises GHCR publishing of

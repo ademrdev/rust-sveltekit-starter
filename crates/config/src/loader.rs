@@ -170,7 +170,7 @@ fn parse_log_level(vars: &HashMap<String, String>, problems: &mut Vec<String>) -
 fn parse_public(vars: &HashMap<String, String>) -> PublicConfig {
     PublicConfig {
         app_name: get(vars, "APP_NAME")
-            .unwrap_or("rust-sveltekit-starter")
+            .unwrap_or("{{project-name}}")
             .to_owned(),
         environment: get(vars, "APP_ENV").unwrap_or("development").to_owned(),
     }
@@ -198,7 +198,7 @@ mod tests {
             }
         );
         assert_eq!(config.log_level, "info");
-        assert_eq!(config.public.app_name, "rust-sveltekit-starter");
+        assert_eq!(config.public.app_name, "{{project-name}}");
         assert_eq!(config.public.environment, "development");
     }
 
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn empty_values_are_treated_as_unset() {
         let config = AppConfig::from_map(&vars(&[("APP_NAME", "  "), ("APP_ENV", "")])).unwrap();
-        assert_eq!(config.public.app_name, "rust-sveltekit-starter");
+        assert_eq!(config.public.app_name, "{{project-name}}");
         assert_eq!(config.public.environment, "development");
     }
 }

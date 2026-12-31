@@ -11,6 +11,11 @@ updated: 2026-12-31
 Handoff note, rewritten at each handoff (≤100 lines). History lives in
 git; decisions live in `docs/decisions/`; read `docs/README.md` first.
 
+> **Generated from the template?** The state below describes the
+> template repository at generation time, not your project. Rewrite
+> this file as your project's first handoff (done / in progress /
+> next / gaps) before relying on it.
+
 ## Done
 
 - Template restructure implemented (spec

@@ -14,7 +14,7 @@ is yours, including the job of keeping it current.
 ## Generate a project from the template
 
 ```sh
-cargo install cargo-generate
+cargo +1.101.0 install cargo-generate   # pinned toolchain; see Quickstart
 cargo generate --git https://github.com/ademrdev/rust-sveltekit-starter
 ```
 
@@ -28,10 +28,18 @@ it; see [Licence](#licence)).
 
 ## Quickstart
 
-Prerequisites: Rust 1.101 (pinned by `rust-toolchain.toml`), Node 24, pnpm
-12.31.0 (pinned via `packageManager`; `corepack enable` picks it up),
-[`just`](https://github.com/casey/just) 1.51, and
-`cargo install cargo-nextest` for the test runner.
+Prerequisites: Rust 1.101 (pinned by `rust-toolchain.toml` — rustup
+installs it automatically on first `cargo` command inside the project),
+Node 24, pnpm 12.31.0 (pinned via `packageManager`; `corepack enable`
+picks it up), [`just`](https://github.com/casey/just) 1.51, and
+cargo-nextest for the test runner. Install the Rust tools **with the
+pinned toolchain**, not whatever your default toolchain happens to be —
+recent cargo-nextest does not compile on older Rust:
+
+```sh
+rustup toolchain install 1.101.0
+cargo +1.101.0 install cargo-generate cargo-nextest cargo-audit cargo-deny
+```
 
 ```sh
 just migrate    # create/migrate the SQLite database (data/app.db)
@@ -50,7 +58,7 @@ Or the container image (website entrypoint, `cli` alongside for migrations):
 
 ```sh
 just docker-build
-docker run --rm -p 3000:3000 -v app-data:/app/data rust-sveltekit-starter
+docker run --rm -p 3000:3000 -v app-data:/app/data {{project-name}}
 ```
 
 A `cli`-only job image is available too (`just docker-build-cli`,
@@ -63,6 +71,7 @@ Before pushing, run the same gates CI runs:
 just check-all   # Rust: fmt, clippy, nextest, doc, architecture and
                  # docs checks. Web: lint, format, svelte-check,
                  # vitest, build.
+cd web && pnpm exec playwright install chromium   # one-time browser download
 just e2e         # Playwright against the real website binary
 ```
 
