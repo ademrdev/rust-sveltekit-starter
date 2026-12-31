@@ -2,12 +2,13 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import type { NoteFormValues } from '../types/note.ts';
 
 	interface Props {
 		initialTitle?: string;
 		initialBody?: string;
 		submitLabel: string;
-		onsubmit: (values: { title: string; body: string }) => Promise<void>;
+		onsubmit: (values: NoteFormValues) => Promise<void>;
 	}
 
 	let { initialTitle = '', initialBody = '', submitLabel, onsubmit }: Props = $props();

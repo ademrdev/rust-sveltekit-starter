@@ -1,6 +1,7 @@
 /**
  * Notes endpoint functions — part of the removable notes example slice.
- * Delete this file together with `src/lib/notes/` and the notes routes.
+ * Delete `src/lib/features/notes/` together with the notes routes; the
+ * shared client in `src/lib/api/` and the generated DTOs stay.
  */
 import {
 	ApiError,
@@ -9,13 +10,11 @@ import {
 	expectRecord,
 	expectString
 } from '#lib/api/client.ts';
-import type { CreateNoteRequest } from '#lib/api/generated/CreateNoteRequest.ts';
-import type { NoteDto } from '#lib/api/generated/NoteDto.ts';
-import type { UpdateNoteRequest } from '#lib/api/generated/UpdateNoteRequest.ts';
+import type { CreateNoteInput, Note, UpdateNoteInput } from '../types/note.ts';
 
-/** Shape guard: unknown JSON -> NoteDto, throwing ApiError on mismatch. */
-export function parseNoteDto(data: unknown): NoteDto {
-	const record = expectRecord(data, 'NoteDto');
+/** Shape guard: unknown JSON -> Note, throwing ApiError on mismatch. */
+export function parseNote(data: unknown): Note {
+	const record = expectRecord(data, 'Note');
 	return {
 		id: expectString(record, 'id'),
 		title: expectString(record, 'title'),
@@ -25,34 +24,34 @@ export function parseNoteDto(data: unknown): NoteDto {
 	};
 }
 
-function parseNoteList(data: unknown): NoteDto[] {
+function parseNoteList(data: unknown): Note[] {
 	if (!Array.isArray(data)) {
 		throw new ApiError({
 			status: 0,
 			code: 'invalid_response',
-			title: 'Unexpected response shape: expected array of NoteDto'
+			title: 'Unexpected response shape: expected array of Note'
 		});
 	}
-	return data.map(parseNoteDto);
+	return data.map(parseNote);
 }
 
-export function listNotes(): Promise<NoteDto[]> {
+export function listNotes(): Promise<Note[]> {
 	return apiRequest('/api/notes', parseNoteList);
 }
 
-export function getNote(id: string): Promise<NoteDto> {
-	return apiRequest(`/api/notes/${encodeURIComponent(id)}`, parseNoteDto);
+export function getNote(id: string): Promise<Note> {
+	return apiRequest(`/api/notes/${encodeURIComponent(id)}`, parseNote);
 }
 
-export function createNote(input: CreateNoteRequest): Promise<NoteDto> {
-	return apiRequest('/api/notes', parseNoteDto, {
+export function createNote(input: CreateNoteInput): Promise<Note> {
+	return apiRequest('/api/notes', parseNote, {
 		method: 'POST',
 		body: JSON.stringify(input)
 	});
 }
 
-export function updateNote(id: string, input: UpdateNoteRequest): Promise<NoteDto> {
-	return apiRequest(`/api/notes/${encodeURIComponent(id)}`, parseNoteDto, {
+export function updateNote(id: string, input: UpdateNoteInput): Promise<Note> {
+	return apiRequest(`/api/notes/${encodeURIComponent(id)}`, parseNote, {
 		method: 'PUT',
 		body: JSON.stringify(input)
 	});

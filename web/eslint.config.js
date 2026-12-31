@@ -41,5 +41,16 @@ export default ts.config(
 				extraFileExtensions: ['.svelte']
 			}
 		}
+	},
+	{
+		// shadcn-svelte ui primitives are CLI-installed, not hand-written:
+		// the button renders a caller-supplied `href`, so resolving
+		// internal routes with `resolve()` is the caller's job, and
+		// editing the component to satisfy the rule would be overwritten
+		// by the next `shadcn-svelte add`.
+		files: ['src/lib/components/ui/**/*.svelte'],
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );

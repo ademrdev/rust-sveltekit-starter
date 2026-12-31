@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { NoteDto } from '#lib/api/generated/NoteDto.ts';
+	import type { Note } from '../types/note.ts';
 	import {
 		Card,
 		CardContent,
@@ -10,7 +10,7 @@
 	} from '#lib/components/ui/card/index.ts';
 
 	interface Props {
-		notes: NoteDto[];
+		notes: Note[];
 	}
 
 	let { notes }: Props = $props();
